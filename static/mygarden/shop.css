@@ -1,0 +1,40 @@
+:root {
+  color: #182c23;
+  background: #fbfaf5;
+  font: 1rem/1.55 system-ui, sans-serif;
+  --accent: #285943;
+  --surface: #fffefa;
+  --line: #d4ddd0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.wrap { width: min(70rem, calc(100% - 2rem)); margin-inline: auto; }
+.site-header { background: #eff3eb; border-bottom: 1px solid var(--line); }
+.site-header nav, .actions, .line { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
+.site-header nav { min-height: 4rem; padding-block: .5rem; }
+.brand { font-weight: 750; margin-inline-end: auto; }
+main { padding-block: 1.25rem 3rem; }
+h1, h2, h3 { line-height: 1.2; }
+h1 { font-size: clamp(1.65rem, 4vw, 2.25rem); }
+h2 { font-size: 1.2rem; margin-block: 0 .65rem; }
+a { color: var(--accent); text-underline-offset: .2em; }
+button, .button { display: inline-block; font: inherit; padding: .55rem .8rem; color: white; background: var(--accent); border: 1px solid var(--accent); border-radius: .45rem; text-decoration: none; }
+button.secondary { background: var(--surface); color: var(--accent); }
+:focus-visible { outline: 2px solid #66511e; outline-offset: 3px; }
+.columns, .cards { display: grid; gap: 1rem; align-items: start; }
+.columns { grid-template-columns: minmax(14rem, 1fr) minmax(0, 1.8fr); }
+.cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.panel { min-width: 0; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); border-radius: .65rem; padding: 1rem; }
+.line { justify-content: space-between; padding-block: .6rem; border-bottom: 1px solid var(--line); }
+.panel.line { margin-bottom: .6rem; padding: 1rem; }
+.list-row { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; padding: .65rem; }
+[aria-current="page"], .state, .notice { background: #e9f1e7; border-radius: .35rem; padding: .45rem .65rem; }
+.state { display: inline-block; }
+.messages { padding-inline-start: 1.25rem; }
+.messages .error, .errorlist { color: #9a3022; }
+input { font: inherit; max-width: 100%; padding: .35rem .45rem; }
+input[type=number] { width: 6rem; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; padding: .45rem .35rem; border-bottom: 1px solid var(--line); }
+.separate { margin-top: 1rem; }
+@media (max-width: 44rem) { .columns { grid-template-columns: 1fr; } }

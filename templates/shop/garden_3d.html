@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Garden · Vườn 3D</title>
+  <link rel="stylesheet" href="{% static 'garden-3d/style.css' %}">
+</head>
+<body>
+  <header>
+    <a href="{% url 'garden' %}">← Danh sách khu vườn</a>
+    <div>
+      <span id="source">{% if simulation %}Môi trường mô phỏng · {% endif %}Vườn từ đơn đã nhận</span>
+      {% if messages %}
+        <div role="status" aria-live="polite">
+          {% for message in messages %}<div>{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </header>
+  <main id="garden" aria-label="Khu vườn 3D" data-garden-endpoint="{% url 'my-garden-api' %}">
+    <canvas id="room" aria-hidden="true"></canvas>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="labels"></div>
+    <nav id="pages" aria-label="Nhóm chậu trên bàn" hidden>
+      <button type="button" id="earlier" aria-label="Nhóm trước">‹</button>
+      <span id="page"></span>
+      <button type="button" id="later" aria-label="Nhóm sau">›</button>
+    </nav>
+    <button type="button" id="back" hidden>← Về khu vườn</button>
+    <button id="previous" class="plant-arrow" type="button" aria-label="Cây trước" hidden>‹</button>
+    <button id="next" class="plant-arrow" type="button" aria-label="Cây sau" hidden>›</button>
+    <section id="profile" aria-labelledby="name" hidden>
+      <h1 id="name" aria-live="polite"></h1>
+      <p id="species"></p>
+      <p id="origin" hidden></p>
+      <dl><dt>Vị trí</dt><dd>Trên bàn</dd></dl>
+      <a id="edit-size" hidden>Cập nhật kích thước</a>
+    </section>
+    <p id="message" role="status">Đang mở khu vườn…</p>
+  </main>
+  <script type="module">
+    import("{% static 'garden-3d/garden.js' %}").catch(error => {
+      console.error(error);
+      document.getElementById('message').textContent = error.gardenMessage ||
+        'Không thể mở cảnh 3D. Hãy kiểm tra hỗ trợ WebGL 2 hoặc quay về danh sách khu vườn.';
+    });
+  </script>
+</body>
+</html>

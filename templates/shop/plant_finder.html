@@ -1,0 +1,41 @@
+{% extends "shop/base.html" %}
+{% block title %}Tìm cây phù hợp · My Garden{% endblock %}
+{% block content %}
+<h1>Tìm cây phù hợp với tôi</h1>
+<p><a href="{% url 'storefront' %}">Xem tất cả sản phẩm</a></p>
+<form method="get" class="panel">
+  <p>Có thể bỏ qua những điều kiện bạn chưa biết.</p>
+  {{ form.as_p }}
+  <button type="submit">Tìm cây</button>
+</form>
+{% if recommendation %}
+  <section class="separate" aria-labelledby="recommended-plant">
+    <h2 id="recommended-plant">{{ recommendation.name }} <small>· {{ recommendation.scientific_name }}</small></h2>
+    {% if recommendation.matches %}
+      <ul>{% for reason in recommendation.matches %}<li>{{ reason }}</li>{% endfor %}</ul>
+    {% else %}
+      <p>Cây có hồ sơ chăm sóc đã xác minh và còn size đang bán. Bạn chưa chọn điều kiện để lọc thêm.</p>
+    {% endif %}
+    <p>{{ recommendation.care_note }} <a href="{{ recommendation.source_url }}">Nguồn: Penn State Extension</a>.</p>
+    <div class="cards">
+      {% for item in recommendation.sizes %}
+        <article class="panel">
+          <h3>{{ item.size }} · {{ item.sku }}</h3>
+          <p><strong>{{ item.unit_price }} ₫</strong> / {{ item.unit }}</p>
+          <form method="post" action="{% url 'update-cart' %}">
+            {% csrf_token %}
+            <input type="hidden" name="sku" value="{{ item.sku }}">
+            <button name="action" value="add">Thêm vào giỏ</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% elif reasons %}
+  <section class="separate" aria-labelledby="no-matching-plant">
+    <h2 id="no-matching-plant">Chưa có cây phù hợp trong danh mục</h2>
+    <ul>{% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    <p>Bạn có thể sửa tiêu chí hoặc <a href="{% url 'storefront' %}">mua theo danh mục thường</a>.</p>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "shop/base.html" %}
+{% block title %}Đơn của tôi · My Garden{% endblock %}
+{% block content %}
+<h1>Đơn hàng của tôi</h1>
+<div class="columns">
+  <section class="panel" aria-label="Danh sách đơn">
+    {% for row in rows %}
+      <a class="list-row" href="{% url 'customer-order' row.pk %}"{% if row.pk == order.pk %} aria-current="page"{% endif %}>
+        <strong>Đơn #{{ row.pk }}</strong><span>{{ row.get_status_display }}</span>
+      </a>
+    {% empty %}<p>Bạn chưa có đơn hàng.</p>{% endfor %}
+  </section>
+  {% if order %}
+  <section class="panel">
+    <h2>Đơn #{{ order.pk }}</h2>
+    <p class="state">{{ order.get_status_display }}</p>
+    {% for line in details.lines %}
+      <div class="line"><span>{{ line.name }} · {{ line.size }} × {{ line.quantity }}</span><span>{{ line.unit_price }} ₫ / {{ line.unit }}</span></div>
+    {% endfor %}
+    <p><strong>Tổng tiền hàng: {{ order.total }} ₫</strong></p>
+    <p>{{ order.shipping.name }} · {{ order.shipping.phone }}<br>{{ order.shipping.address }}</p>
+    {% if order.status == statuses.SHORT %}
+      <h3>Sửa số lượng rồi gửi lại</h3>
+      <p>Nhập 0 để bỏ một dòng. Đơn vẫn giữ nguyên mã và vào cuối hàng chờ.</p>
+      {% for code, quantity in details.shortages.items %}<p>{{ code }}: còn có thể cấp {{ quantity }}.</p>{% endfor %}
+      <form method="post" action="{% url 'customer-action' order.pk 'revise' %}">
+        {% csrf_token %}
+        {% for line in details.lines %}
+          <p><label>{{ line.name }} · {{ line.size }}
+            <input type="number" name="quantity-{{ line.sku }}" value="{{ line.quantity }}" min="0" required>
+          </label></p>
+        {% endfor %}
+        <button>Gửi lại đơn</button>
+      </form>
+    {% elif order.status == statuses.AWAITING_PAYMENT %}
+      <p>Hạn giữ hàng: {{ order.payment_deadline|date:"H:i:s d/m/Y" }}</p>
+      {% if simulation %}
+        <div class="actions">
+          <form method="post" action="{% url 'customer-action' order.pk 'pay-success' %}">
+            {% csrf_token %}<input type="hidden" name="token" value="{{ payment_key }}">
+            <button>Mô phỏng thanh toán thành công</button>
+          </form>
+          <form method="post" action="{% url 'customer-action' order.pk 'pay-failure' %}">
+            {% csrf_token %}<input type="hidden" name="token" value="{{ payment_key }}">
+            <button class="secondary">Mô phỏng thất bại</button>
+          </form>
+        </div>
+      {% endif %}
+    {% elif order.status == statuses.DELIVERED %}
+      <h3>Xác nhận nhận hàng</h3>
+      <p>Chỉ xác nhận khi bạn đã nhận đơn.</p>
+      <form method="post" action="{% url 'customer-action' order.pk 'receive' %}">{% csrf_token %}<button>Đã nhận hàng</button></form>
+    {% elif order.status == statuses.RECEIVED %}
+      <a class="button" href="{% url 'garden' %}">Mở My Garden</a>
+    {% endif %}
+    {% if order.status == statuses.PENDING or order.status == statuses.SHORT or order.status == statuses.AWAITING_PAYMENT %}
+      <form class="separate" method="post" action="{% url 'customer-action' order.pk 'cancel' %}">
+        {% csrf_token %}<button class="secondary">Hủy đơn</button>
+      </form>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

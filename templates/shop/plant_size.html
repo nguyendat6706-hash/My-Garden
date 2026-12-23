@@ -1,0 +1,22 @@
+{% extends "shop/base.html" %}
+{% block title %}Cập nhật kích thước · My Garden{% endblock %}
+{% block content %}
+<h1>Cập nhật kích thước Trầu bà</h1>
+<p>Hồ sơ chậu #{{ entry.pk }} · Size lúc mua: {{ details.size }}{% if entry.current_size %} · Hiện tại: {{ entry.get_current_size_display }}{% endif %}</p>
+<div class="columns">
+  <section class="panel">
+    <form method="post">
+      {% csrf_token %}{{ form.as_p }}
+      <button>Lưu kích thước</button>
+    </form>
+    <p><a href="{% url 'garden-3d' %}">Quay về vườn 3D</a> · <a href="{% url 'garden' %}">Danh sách khu vườn</a></p>
+  </section>
+  <section class="panel">
+    <h2>Gợi ý chăm sóc</h2>
+    <p><strong>Chậu:</strong> Size mới không cho biết cây đã chật chậu. Kiểm tra bầu rễ nếu nghi ngờ.</p>
+    <p><strong>Tưới:</strong> kiểm tra độ khô của giá thể trước khi tưới. Không tự tăng lượng nước vì đổi size.</p>
+    <p><strong>Bón phân:</strong> nếu bón, dùng phân cân đối dành cho cây trong nhà, theo hướng dẫn trên nhãn. Không tự tăng liều chỉ vì đổi size.</p>
+    <p>Nguồn: Penn State Extension, <a href="https://extension.psu.edu/pothos-as-houseplants">Trầu bà làm cây nội thất</a> và <a href="https://extension.psu.edu/repotting-houseplants">Thay chậu cây nội thất</a>.</p>
+  </section>
+</div>
+{% endblock %}

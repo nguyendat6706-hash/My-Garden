@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}My Garden{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'mygarden/shop.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <nav class="wrap" aria-label="Điều hướng chính">
+    <a class="brand" href="{% url 'storefront' %}">My Garden</a>
+    <a href="{% url 'storefront' %}">Cửa hàng</a>
+    <a href="{% url 'cart' %}">Giỏ hàng{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+    <a href="{% url 'customer-orders' %}">Đơn của tôi</a>
+    <a href="{% url 'garden' %}">Khu vườn</a>
+    {% if can_fulfill %}<a href="{% url 'staff-orders' %}">Xử lý đơn</a>{% endif %}
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="secondary">Đăng xuất</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Đăng nhập</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="wrap">
+  {% if simulation %}<p class="notice">Môi trường mô phỏng · Không thu tiền hay giao hàng thật</p>{% endif %}
+  {% if messages %}
+    <ul class="messages" aria-live="polite">
+      {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

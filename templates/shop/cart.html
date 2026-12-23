@@ -1,0 +1,25 @@
+{% extends "shop/base.html" %}
+{% block title %}Giỏ hàng · My Garden{% endblock %}
+{% block content %}
+<h1>Giỏ hàng</h1>
+{% for row in rows %}
+<article class="panel line">
+  <div><h2>{{ row.name }}{% if row.size %} · {{ row.size }}{% endif %}</h2>
+  {% if row.in_stock %}<p>{{ row.subtotal }} ₫</p>{% else %}<p>Mặt hàng hiện không thể đặt.</p>{% endif %}</div>
+  <form method="post" action="{% url 'update-cart' %}" class="actions">
+    {% csrf_token %}
+    <input type="hidden" name="sku" value="{{ row.sku }}">
+    {% if row.in_stock %}
+      <label>Số lượng <input type="number" name="quantity" min="1" value="{{ row.quantity }}" required></label>
+      <button name="action" value="update" class="secondary">Cập nhật</button>
+    {% endif %}
+    <button name="action" value="remove" class="secondary" formnovalidate>Xóa</button>
+  </form>
+</article>
+{% empty %}<p>Giỏ hàng đang trống. <a href="{% url 'storefront' %}">Xem cửa hàng</a>.</p>{% endfor %}
+{% if rows %}
+  <p><strong>Tạm tính: {{ total }} ₫</strong></p>
+  <p>Giỏ hàng chưa giữ tồn kho.</p>
+  {% if can_checkout %}<a class="button" href="{% url 'checkout' %}">Kiểm tra trước khi đặt</a>{% endif %}
+{% endif %}
+{% endblock %}

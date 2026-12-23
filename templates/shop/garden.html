@@ -1,0 +1,35 @@
+{% extends "shop/base.html" %}
+{% block title %}Khu vườn · My Garden{% endblock %}
+{% block content %}
+<h1>My Garden</h1>
+<p><a class="button" href="{% url 'garden-3d' %}">Mở vườn 3D</a></p>
+<div class="cards">
+  {% for entry in plants %}
+    <article class="panel">
+      <h2>{{ entry.species }} · {{ entry.current_size|default:entry.size }}</h2><p>Hồ sơ chậu #{{ entry.id }}</p>
+      {% if entry.size_url %}
+        <p>Lúc mua: {{ entry.size }} · {% if entry.size_reported %}Hiện tại: {{ entry.current_size }}{% else %}Chưa cập nhật kích thước thực tế{% endif %}</p>
+        <p><a href="{{ entry.size_url }}">Cập nhật kích thước</a></p>
+      {% endif %}
+      <a href="{% url 'customer-order' entry.orderId %}">Đơn #{{ entry.orderId }}</a>
+    </article>
+  {% empty %}
+    {% if seeds %}<p>Chưa có hồ sơ cây đã nhận.</p>
+    {% else %}<p>Chưa có mục nào. Hãy xác nhận nhận hàng từ <a href="{% url 'customer-orders' %}">đơn của bạn</a>.</p>{% endif %}
+  {% endfor %}
+</div>
+{% if seeds %}
+  <section class="separate" aria-labelledby="received-seeds">
+    <h2 id="received-seeds">Hạt giống đã nhận</h2>
+    <div class="cards">
+      {% for entry in seeds %}
+        <article class="panel">
+          <h3>{{ entry.species }}</h3>
+          <p>Đã nhận {{ entry.quantity }} {{ entry.unit }}</p>
+          <a href="{% url 'customer-order' entry.orderId %}">Đơn #{{ entry.orderId }}</a>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

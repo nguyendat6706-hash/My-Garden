@@ -1,0 +1,24 @@
+{% extends "shop/base.html" %}
+{% block title %}Xem lại đơn · My Garden{% endblock %}
+{% block content %}
+<h1>Kiểm tra trước khi đặt</h1>
+<p><a href="{% url 'cart' %}">Quay lại giỏ hàng</a></p>
+<div class="columns">
+  <section class="panel">
+    <h2>Mặt hàng</h2>
+    {% for row in rows %}
+      <div class="line"><span>{{ row.name }} · {{ row.size }} × {{ row.quantity }}</span><strong>{{ row.subtotal }} ₫</strong></div>
+    {% empty %}<p>Giỏ hàng đang trống.</p>{% endfor %}
+    <p><strong>Tổng tiền hàng: {{ total }} ₫</strong></p>
+  </section>
+  {% if can_checkout %}
+    <section class="panel">
+      <h2>Thông tin giao hàng</h2>
+      <form method="post">
+        {% csrf_token %}{{ form.as_p }}
+        <button>Đặt hàng</button>
+      </form>
+    </section>
+  {% elif rows %}<p>Về giỏ hàng để bỏ các dòng hiện không thể đặt.</p>{% endif %}
+</div>
+{% endblock %}

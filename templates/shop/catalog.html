@@ -1,0 +1,28 @@
+{% extends "shop/base.html" %}
+{% block title %}Cửa hàng · My Garden{% endblock %}
+{% block content %}
+<h1>Cửa hàng</h1>
+<p><a href="{% url 'plant-finder' %}">Tìm cây phù hợp với tôi</a></p>
+{% for kind, items in groups %}
+<section class="separate" aria-labelledby="catalog-{{ kind.value }}">
+<h2 id="catalog-{{ kind.value }}">{{ kind.label }}</h2>
+{% if kind.value == "accessory" and items %}<h3>Chậu &amp; đĩa lót</h3>{% endif %}
+<div class="cards">
+  {% for item in items %}
+  <article class="panel">
+    <h3>{{ item.name }}</h3>
+    <p>{{ item.size }} · {{ item.sku }}</p>
+    <p><strong>{{ item.unit_price }} ₫</strong> / {{ item.unit }}</p>
+    {% if item.in_stock %}
+      <form method="post" action="{% url 'update-cart' %}">
+        {% csrf_token %}
+        <input type="hidden" name="sku" value="{{ item.sku }}">
+        <button name="action" value="add">Thêm vào giỏ</button>
+      </form>
+    {% else %}<p>Hết hàng</p>{% endif %}
+  </article>
+  {% empty %}<p>Chưa có mặt hàng đang bán.</p>{% endfor %}
+</div>
+</section>
+{% endfor %}
+{% endblock %}

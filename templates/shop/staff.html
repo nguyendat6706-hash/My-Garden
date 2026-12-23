@@ -1,0 +1,38 @@
+{% extends "shop/base.html" %}
+{% block title %}Xử lý đơn · My Garden{% endblock %}
+{% block content %}
+<h1>Xử lý đơn</h1>
+<div class="columns">
+  <section class="panel">
+    <h2>Thứ tự đến</h2>
+    {% for row in rows %}
+      <a class="list-row" href="{% url 'staff-order' row.pk %}"{% if row.pk == order.pk %} aria-current="page"{% endif %}>
+        <strong>Đơn #{{ row.pk }}</strong>
+        <span>{{ row.get_status_display }}{% if row.pk == first_id %} · Đầu hàng{% endif %}</span>
+      </a>
+    {% empty %}<p>Chưa có đơn.</p>{% endfor %}
+  </section>
+  {% if order %}
+  <section class="panel">
+    <h2>Đơn #{{ order.pk }}</h2>
+    <p class="state">{{ order.get_status_display }}</p>
+    <table>
+      <thead><tr><th scope="col">Mặt hàng</th><th scope="col">Khách đặt</th><th scope="col">Có thể cấp</th></tr></thead>
+      <tbody>{% for item in items %}
+        <tr><th scope="row">{{ item.name }} · {{ item.size }}</th><td>{{ item.quantity }}</td><td>{{ item.available }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    <p>{{ order.shipping.name }} · {{ order.shipping.phone }}<br>{{ order.shipping.address }}</p>
+    {% if order.status == statuses.PENDING %}
+      {% if order.pk == first_id %}
+        <form method="post" action="{% url 'staff-action' order.pk 'approve' %}">{% csrf_token %}<button>Kiểm tra và duyệt</button></form>
+      {% else %}<p>Cần xử lý đơn #{{ first_id }} trước.</p>{% endif %}
+    {% elif simulation and order.status == statuses.PREPARING %}
+      <form method="post" action="{% url 'staff-action' order.pk 'dispatch' %}">{% csrf_token %}<button>Bàn giao (mô phỏng)</button></form>
+    {% elif simulation and order.status == statuses.DISPATCHED %}
+      <form method="post" action="{% url 'staff-action' order.pk 'deliver' %}">{% csrf_token %}<button>Báo giao thành công (mô phỏng)</button></form>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
